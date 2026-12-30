@@ -1,3 +1,6 @@
 [![Promptfoo Contributor](https://img.shields.io/badge/Promptfoo-Contributor-blue?logo=github)](https://github.com/promptfoo/promptfoo/pulls?q=is%3Apr+author%3AYOUR_USERNAME+is%3Amerged)
 [![Guardrails AI Contributor](https://img.shields.io/badge/Guardrails_AI-Contributor-green?logo=github)](https://github.com/guardrails-ai/guardrails/pulls?q=is%3Apr+author%3AYOUR_USERNAME+is%3Amerged)
 [![Obot Contributor](https://img.shields.io/badge/Obot-Contributor-orange?logo=github)](https://github.com/obot-platform/obot/pulls?q=is%3Apr+author%3AYOUR_USERNAME+is%3Amerged)
+[![NVIDIA Garak Contributor](https://img.shields.io/badge/NVIDIA_Garak-Contributor-76B900?logo=nvidia)](https://github.com/NVIDIA/garak/pulls?q=is%3Apr+author%3AYOUR_USERNAME)
+[![Microsoft PyRIT Contributor](https://img.shields.io/badge/Microsoft_PyRIT-Contributor-00A4EF?logo=github)](https://github.com/microsoft/PyRIT/pulls?q=is%3Apr+author%3AYOUR_USERNAME)
+[![HashiCorp Terraform Contributor](https://img.shields.io/badge/HashiCorp_Terraform-Contributor-7B42BC?logo=terraform)](https://github.com/hashicorp/terraform/pulls?q=is%3Apr+author%3AYOUR_USERNAME)
