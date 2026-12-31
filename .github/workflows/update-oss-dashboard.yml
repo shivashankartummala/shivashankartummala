@@ -95,4 +95,91 @@ jobs:
                               "number": pr["number"],
                               "title": pr["title"],
                               "html_url": pr["html_url"],
-                              "is_
+                              "is_merged": True,
+                              "updated_at": pr["updated_at"],
+                          }
+          except urllib.error.HTTPError as e:
+              print(f"Warning: commit search skipped ({e.code})")
+
+          # 3. Explicitly include squash-merged / fork-CI-gate PRs where you are co-author
+          CREDITED_PRS = [
+              ("obot-platform/obot", 8775),
+          ]
+          for repo_name, pr_num in CREDITED_PRS:
+              key = (repo_name, pr_num)
+              if key in pr_map:
+                  continue
+              try:
+                  pr = github_get(f"https://api.github.com/repos/{repo_name}/pulls/{pr_num}")
+                  if pr.get("merged_at"):
+                      pr_map[key] = {
+                          "repo": repo_name,
+                          "number": pr["number"],
+                          "title": pr["title"],
+                          "html_url": pr["html_url"],
+                          "is_merged": True,
+                          "updated_at": pr["updated_at"],
+                      }
+              except urllib.error.HTTPError as e:
+                  print(f"Warning: could not fetch {repo_name}#{pr_num} ({e.code})")
+
+          merged = [p for p in pr_map.values() if p["is_merged"]]
+          open_prs = [p for p in pr_map.values() if not p["is_merged"]]
+          repos = {p["repo"] for p in pr_map.values()}
+
+          merged.sort(key=lambda x: x["updated_at"], reverse=True)
+          open_prs.sort(key=lambda x: x["updated_at"], reverse=True)
+
+          total = len(merged) + len(open_prs)
+          updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+          lines = [
+              f"**Summary:** `{total}` Active/Merged External PRs | `{len(merged)}` Merged | `{len(open_prs)}` Open | `{len(repos)}` Repositories",
+              "",
+              "| Repository | Pull Request | Status | Updated |",
+              "| :--- | :--- | :---: | :--- |"
+          ]
+
+          for pr in merged + open_prs:
+              repo_name = pr["repo"]
+              title = pr["title"].replace("|", "\\|")
+              pr_num = pr["number"]
+              pr_url = pr["html_url"]
+              badge = (
+                  "![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)"
+                  if pr["is_merged"]
+                  else "![Open](https://img.shields.io/badge/Open-238636?style=flat-square)"
+              )
+              date_str = pr["updated_at"][:10]
+              lines.append(f"| `{repo_name}` | [#{pr_num} {title}]({pr_url}) | {badge} | {date_str} |")
+
+          lines.append("")
+          lines.append(f"*Auto-updated via GitHub Actions on {updated_at}*")
+
+          dashboard = "<!-- OSS_DASHBOARD_START -->\n" + "\n".join(lines) + "\n<!-- OSS_DASHBOARD_END -->"
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              readme = f.read()
+
+          new_readme = re.sub(
+              r"<!-- OSS_DASHBOARD_START -->.*?<!-- OSS_DASHBOARD_END -->",
+              lambda _: dashboard,
+              readme,
+              flags=re.S
+          )
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(new_readme)
+          EOF
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: update OSS contributions dashboard"
+          git push
