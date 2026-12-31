@@ -2,6 +2,10 @@ name: Update OSS Contributions Dashboard
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-oss-dashboard.yml"
   schedule:
     - cron: "0 */6 * * *" # Runs every 6 hours
 
@@ -99,7 +103,7 @@ jobs:
 
           new_readme = re.sub(
               r"<!-- OSS_DASHBOARD_START -->.*?<!-- OSS_DASHBOARD_END -->",
-              dashboard,
+              lambda _m: dashboard,
               readme,
               flags=re.S
           )
