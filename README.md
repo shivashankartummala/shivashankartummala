@@ -11,10 +11,11 @@
 
 ## Open Source Contributions Dashboard
 <!-- OSS_DASHBOARD_START -->
-**Summary:** `20` Active/Merged External PRs | `2` Merged | `18` Open | `11` Repositories
+**Summary:** `21` Active/Merged External PRs | `3` Merged | `18` Open | `11` Repositories
 
 | Repository | Pull Request | Status | Updated |
 | :--- | :--- | :---: | :--- |
+| `obot-platform/obot` | [#8775 fix(oauth): keep CIMD sessions alive through transient metadata fetch failures](https://github.com/obot-platform/obot/pull/8775) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) | 2026-12-31 |
 | `verifywise-ai/verifywise` | [#5893 refactor(files): consolidate file-domain utils drift (ADR 0002 follow-up)](https://github.com/verifywise-ai/verifywise/pull/5893) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) | 2026-12-30 |
 | `verifywise-ai/verifywise` | [#5898 feat(readiness): support AI readiness scoring and tab for EU AI Act (organization)](https://github.com/verifywise-ai/verifywise/pull/5898) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) | 2026-12-30 |
 | `obot-platform/obot` | [#8784 Allow tool preview population for Git-synced catalog entries](https://github.com/obot-platform/obot/pull/8784) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-31 |
@@ -36,5 +37,5 @@
 | `agentgateway/agentgateway` | [#5162 feat(extAuth): expose statusOnError in AgentgatewayPolicy CRD](https://github.com/agentgateway/agentgateway/pull/5162) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `guardrails-ai/guardrails` | [#1760 fix(parsing): preserve valid values for array-valued JSON Schema types](https://github.com/guardrails-ai/guardrails/pull/1760) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 
-*Auto-updated via GitHub Actions on 2026-12-31 18:43 UTC*
+*Auto-updated via GitHub Actions on 2026-12-31 19:10 UTC*
 <!-- OSS_DASHBOARD_END -->
