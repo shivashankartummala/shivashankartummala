@@ -8,3 +8,7 @@
 [![Kyverno Contributor](https://img.shields.io/badge/Kyverno-Contributor-00BFA5?logo=kubernetes)](https://github.com/kyverno/kyverno/pulls?q=is%3Apr+author%3Ashivashankartummala)
 [![Agentgateway Contributor](https://img.shields.io/badge/Agentgateway-Contributor-5C4EE5?logo=github)](https://github.com/agentgateway/agentgateway/pulls?q=is%3Apr+author%3Ashivashankartummala)
 [![Agent Substrate Contributor](https://img.shields.io/badge/Agent_Substrate-Contributor-326CE5?logo=kubernetes)](https://github.com/agent-substrate/substrate/pulls?q=is%3Apr+author%3Ashivashankartummala)
+
+## Open Source Contributions Dashboard
+<!-- OSS_DASHBOARD_START -->
+<!-- OSS_DASHBOARD_END -->
