@@ -11,17 +11,16 @@
 
 ## Open Source Contributions Dashboard
 <!-- OSS_DASHBOARD_START -->
-**Summary:** `22` Active/Merged External PRs | `2` Merged | `20` Open | `11` Repositories
+**Summary:** `21` Active/Merged External PRs | `2` Merged | `19` Open | `11` Repositories
 
 | Repository | Pull Request | Status | Updated |
 | :--- | :--- | :---: | :--- |
 | `verifywise-ai/verifywise` | [#5893 refactor(files): consolidate file-domain utils drift (ADR 0002 follow-up)](https://github.com/verifywise-ai/verifywise/pull/5893) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) | 2026-12-30 |
 | `verifywise-ai/verifywise` | [#5898 feat(readiness): support AI readiness scoring and tab for EU AI Act (organization)](https://github.com/verifywise-ai/verifywise/pull/5898) | ![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square) | 2026-12-30 |
+| `obot-platform/obot` | [#8784 Allow tool preview population for Git-synced catalog entries](https://github.com/obot-platform/obot/pull/8784) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-31 |
 | `promptfoo/promptfoo` | [#13641 feat(redteam): add SDAIA AI Ethics Principles framework preset](https://github.com/promptfoo/promptfoo/pull/13641) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-31 |
 | `verifywise-ai/verifywise` | [#5904 feat(intake): require rejection reason and AI-proposed suggested fix (#5249)](https://github.com/verifywise-ai/verifywise/pull/5904) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-30 |
-| `obot-platform/obot` | [#8784 Allow tool preview population for Git-synced catalog entries](https://github.com/obot-platform/obot/pull/8784) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-30 |
 | `verifywise-ai/verifywise` | [#5903 feat(intake): show tier thresholds alongside score and dimension weights/signals](https://github.com/verifywise-ai/verifywise/pull/5903) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-30 |
-| `obot-platform/obot` | [#8779 fix(mcp): prompt re-auth on invalid_client refresh without deleting stored token](https://github.com/obot-platform/obot/pull/8779) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-30 |
 | `theagentrouter/agent-router` | [#3431 fix(e2e): bump ratelimit image for fromMetadata quota failover and add E2E test](https://github.com/theagentrouter/agent-router/pull/3431) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-30 |
 | `BerriAI/litellm` | [#62405 feat(proxy): add GET /spend/session for any session with user-scoped totals and DB fallback](https://github.com/BerriAI/litellm/pull/62405) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `BerriAI/litellm` | [#62404 feat(proxy): add optional auth and admin-only access for public endpoints and API docs](https://github.com/BerriAI/litellm/pull/62404) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
@@ -38,5 +37,5 @@
 | `guardrails-ai/guardrails` | [#1760 fix(parsing): preserve valid values for array-valued JSON Schema types](https://github.com/guardrails-ai/guardrails/pull/1760) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `obot-platform/obot` | [#8770 fix(oauth): preserve sessions on transient CIMD metadata fetch failures](https://github.com/obot-platform/obot/pull/8770) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-28 |
 
-*Auto-updated via GitHub Actions on 2026-12-31 13:56 UTC*
+*Auto-updated via GitHub Actions on 2026-12-31 18:09 UTC*
 <!-- OSS_DASHBOARD_END -->
