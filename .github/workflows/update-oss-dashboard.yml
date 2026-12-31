@@ -1,0 +1,121 @@
+name: Update OSS Contributions Dashboard
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *" # Runs every 6 hours
+
+permissions:
+  contents: write
+
+jobs:
+  update-dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch PRs and update README
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: shivashankartummala
+        run: |
+          python3 - <<'EOF'
+          import json, os, re, urllib.request, urllib.parse
+          from datetime import datetime, timezone
+
+          user = os.environ["USERNAME"]
+          token = os.environ["GITHUB_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "oss-dashboard-action"
+          }
+
+          # Fetch all public PRs authored by user in external repositories
+          query = urllib.parse.quote(f"is:pr author:{user} -user:{user} is:public")
+          url = f"https://api.github.com/search/issues?q={query}&sort=updated&order=desc&per_page=100"
+          req = urllib.request.Request(url, headers=headers)
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          items = data.get("items", [])
+          merged, open_prs, repos = [], [], set()
+
+          for pr in items:
+              repo_url = pr["repository_url"]
+              repo_name = "/".join(repo_url.split("/")[-2:])
+              is_merged = pr.get("pull_request", {}).get("merged_at") is not None
+              state = pr.get("state")
+
+              if is_merged:
+                  status = "Merged"
+                  merged.append(pr)
+                  repos.add(repo_name)
+              elif state == "open":
+                  status = "Open"
+                  open_prs.append(pr)
+                  repos.add(repo_name)
+              else:
+                  continue  # Skip closed-without-merge PRs
+
+          total = len(merged) + len(open_prs)
+          updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+          lines = [
+              f"**Summary:** `{total}` Active/Merged External PRs | `{len(merged)}` Merged | `{len(open_prs)}` Open | `{len(repos)}` Repositories",
+              "",
+              "| Repository | Pull Request | Status | Updated |",
+              "| :--- | :--- | :---: | :--- |"
+          ]
+
+          # Sort: Merged first, then Open, ordered by most recently updated
+          ordered = sorted(
+              merged + open_prs,
+              key=lambda x: (x.get("pull_request", {}).get("merged_at") is None, x["updated_at"]),
+              reverse=False
+          )
+          # Re-sort cleanly: Merged newest first, then Open newest first
+          merged.sort(key=lambda x: x["updated_at"], reverse=True)
+          open_prs.sort(key=lambda x: x["updated_at"], reverse=True)
+
+          for pr in merged + open_prs:
+              repo_name = "/".join(pr["repository_url"].split("/")[-2:])
+              title = pr["title"].replace("|", "\\|")
+              pr_num = pr["number"]
+              pr_url = pr["html_url"]
+              is_merged = pr.get("pull_request", {}).get("merged_at") is not None
+              badge = "![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)" if is_merged else "![Open](https://img.shields.io/badge/Open-238636?style=flat-square)"
+              date_str = pr["updated_at"][:10]
+              lines.append(f"| `{repo_name}` | [#{pr_num} {title}]({pr_url}) | {badge} | {date_str} |")
+
+          lines.append("")
+          lines.append(f"*Auto-updated via GitHub Actions on {updated_at}*")
+
+          dashboard = "<!-- OSS_DASHBOARD_START -->\n" + "\n".join(lines) + "\n<!-- OSS_DASHBOARD_END -->"
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              readme = f.read()
+
+          new_readme = re.sub(
+              r"<!-- OSS_DASHBOARD_START -->.*?<!-- OSS_DASHBOARD_END -->",
+              dashboard,
+              readme,
+              flags=re.S
+          )
+
+          with open("README.md", "w", encoding="utf-8") as f:
+              f.write(new_readme)
+          EOF
+
+      - name: Commit and push changes
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: update OSS contributions dashboard"
+          git push
