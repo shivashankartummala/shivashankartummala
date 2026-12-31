@@ -25,7 +25,7 @@ jobs:
           USERNAME: shivashankartummala
         run: |
           python3 - <<'EOF'
-          import json, os, re, urllib.request, urllib.parse
+          import json, os, re, urllib.error, urllib.parse, urllib.request
           from datetime import datetime, timezone
 
           user = os.environ["USERNAME"]
@@ -33,35 +33,84 @@ jobs:
           headers = {
               "Authorization": f"Bearer {token}",
               "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
               "User-Agent": "oss-dashboard-action"
           }
 
-          # Fetch all public PRs authored by user in external repositories
-          query = urllib.parse.quote(f"is:pr author:{user} -user:{user} is:public")
-          url = f"https://api.github.com/search/issues?q={query}&sort=updated&order=desc&per_page=100"
-          req = urllib.request.Request(url, headers=headers)
-          with urllib.request.urlopen(req) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          def github_get(url):
+              req = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read().decode("utf-8"))
 
-          items = data.get("items", [])
-          merged, open_prs, repos = [], [], set()
+          pr_map = {}
 
-          for pr in items:
-              repo_url = pr["repository_url"]
-              repo_name = "/".join(repo_url.split("/")[-2:])
+          # 1. Fetch public PRs authored by user in external repositories
+          pr_query = urllib.parse.quote(f"is:pr author:{user} -user:{user} is:public")
+          pr_url = f"https://api.github.com/search/issues?q={pr_query}&sort=updated&order=desc&per_page=100"
+          data = github_get(pr_url)
+
+          for pr in data.get("items", []):
+              repo_name = "/".join(pr["repository_url"].split("/")[-2:])
               is_merged = pr.get("pull_request", {}).get("merged_at") is not None
               state = pr.get("state")
 
-              if is_merged:
-                  status = "Merged"
-                  merged.append(pr)
-                  repos.add(repo_name)
-              elif state == "open":
-                  status = "Open"
-                  open_prs.append(pr)
-                  repos.add(repo_name)
-              else:
+              if not is_merged and state != "open":
                   continue  # Skip closed-without-merge PRs
+
+              key = (repo_name, pr["number"])
+              pr_map[key] = {
+                  "repo": repo_name,
+                  "number": pr["number"],
+                  "title": pr["title"],
+                  "html_url": pr["html_url"],
+                  "is_merged": is_merged,
+                  "updated_at": pr["updated_at"],
+              }
+
+          # 2. Fetch commits authored by user in external repos and resolve to merged PRs
+          commit_query = urllib.parse.quote(f"author:{user} -user:{user}")
+          commit_url = f"https://api.github.com/search/commits?q={commit_query}&sort=committer-date&order=desc&per_page=50"
+          try:
+              commit_data = github_get(commit_url)
+              seen_shas = set()
+              for item in commit_data.get("items", []):
+                  repo_info = item.get("repository", {})
+                  if repo_info.get("private"):
+                      continue
+                  repo_name = repo_info["full_name"]
+                  sha = item["sha"]
+                  if sha in seen_shas:
+                      continue
+                  seen_shas.add(sha)
+
+                  pulls_url = f"https://api.github.com/repos/{repo_name}/commits/{sha}/pulls"
+                  try:
+                      pulls = github_get(pulls_url)
+                  except urllib.error.HTTPError:
+                      continue
+
+                  for pr in pulls:
+                      if not pr.get("merged_at"):
+                          continue
+                      key = (repo_name, pr["number"])
+                      if key not in pr_map:
+                          pr_map[key] = {
+                              "repo": repo_name,
+                              "number": pr["number"],
+                              "title": pr["title"],
+                              "html_url": pr["html_url"],
+                              "is_merged": True,
+                              "updated_at": pr["updated_at"],
+                          }
+          except urllib.error.HTTPError as e:
+              print(f"Warning: commit search skipped ({e.code})")
+
+          merged = [p for p in pr_map.values() if p["is_merged"]]
+          open_prs = [p for p in pr_map.values() if not p["is_merged"]]
+          repos = {p["repo"] for p in pr_map.values()}
+
+          merged.sort(key=lambda x: x["updated_at"], reverse=True)
+          open_prs.sort(key=lambda x: x["updated_at"], reverse=True)
 
           total = len(merged) + len(open_prs)
           updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -73,23 +122,16 @@ jobs:
               "| :--- | :--- | :---: | :--- |"
           ]
 
-          # Sort: Merged first, then Open, ordered by most recently updated
-          ordered = sorted(
-              merged + open_prs,
-              key=lambda x: (x.get("pull_request", {}).get("merged_at") is None, x["updated_at"]),
-              reverse=False
-          )
-          # Re-sort cleanly: Merged newest first, then Open newest first
-          merged.sort(key=lambda x: x["updated_at"], reverse=True)
-          open_prs.sort(key=lambda x: x["updated_at"], reverse=True)
-
           for pr in merged + open_prs:
-              repo_name = "/".join(pr["repository_url"].split("/")[-2:])
+              repo_name = pr["repo"]
               title = pr["title"].replace("|", "\\|")
               pr_num = pr["number"]
               pr_url = pr["html_url"]
-              is_merged = pr.get("pull_request", {}).get("merged_at") is not None
-              badge = "![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)" if is_merged else "![Open](https://img.shields.io/badge/Open-238636?style=flat-square)"
+              badge = (
+                  "![Merged](https://img.shields.io/badge/Merged-8957e5?style=flat-square)"
+                  if pr["is_merged"]
+                  else "![Open](https://img.shields.io/badge/Open-238636?style=flat-square)"
+              )
               date_str = pr["updated_at"][:10]
               lines.append(f"| `{repo_name}` | [#{pr_num} {title}]({pr_url}) | {badge} | {date_str} |")
 
@@ -103,7 +145,7 @@ jobs:
 
           new_readme = re.sub(
               r"<!-- OSS_DASHBOARD_START -->.*?<!-- OSS_DASHBOARD_END -->",
-              lambda _m: dashboard,
+              lambda _: dashboard,
               readme,
               flags=re.S
           )
