@@ -11,7 +11,7 @@
 
 ## Open Source Contributions Dashboard
 <!-- OSS_DASHBOARD_START -->
-**Summary:** `21` Active/Merged External PRs | `2` Merged | `19` Open | `11` Repositories
+**Summary:** `20` Active/Merged External PRs | `2` Merged | `18` Open | `11` Repositories
 
 | Repository | Pull Request | Status | Updated |
 | :--- | :--- | :---: | :--- |
@@ -35,7 +35,6 @@
 | `theagentrouter/agent-router` | [#3421 fix(mcpproxy): sort broadcast responses by backend name when merging lists](https://github.com/theagentrouter/agent-router/pull/3421) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `agentgateway/agentgateway` | [#5162 feat(extAuth): expose statusOnError in AgentgatewayPolicy CRD](https://github.com/agentgateway/agentgateway/pull/5162) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `guardrails-ai/guardrails` | [#1760 fix(parsing): preserve valid values for array-valued JSON Schema types](https://github.com/guardrails-ai/guardrails/pull/1760) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
-| `obot-platform/obot` | [#8770 fix(oauth): preserve sessions on transient CIMD metadata fetch failures](https://github.com/obot-platform/obot/pull/8770) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-28 |
 
-*Auto-updated via GitHub Actions on 2026-12-31 18:09 UTC*
+*Auto-updated via GitHub Actions on 2026-12-31 18:43 UTC*
 <!-- OSS_DASHBOARD_END -->
