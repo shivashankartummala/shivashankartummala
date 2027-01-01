@@ -38,5 +38,5 @@
 | `agentgateway/agentgateway` | [#5162 feat(extAuth): expose statusOnError in AgentgatewayPolicy CRD](https://github.com/agentgateway/agentgateway/pull/5162) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 | `guardrails-ai/guardrails` | [#1760 fix(parsing): preserve valid values for array-valued JSON Schema types](https://github.com/guardrails-ai/guardrails/pull/1760) | ![Open](https://img.shields.io/badge/Open-238636?style=flat-square) | 2026-12-29 |
 
-*Auto-updated via GitHub Actions on 2027-01-01 21:53 UTC*
+*Auto-updated via GitHub Actions on 2027-01-01 23:17 UTC*
 <!-- OSS_DASHBOARD_END -->
